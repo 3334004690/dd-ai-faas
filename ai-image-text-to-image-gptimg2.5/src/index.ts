@@ -178,7 +178,9 @@ fieldDecoratorKit.setDecorator({
                 options: [
                     { key: 'jpeg', title: 'jpeg' },
                     { key: 'png', title: 'png' },
-                    { key: 'webp', title: 'webp' }
+                    { key: 'webp', title: 'webp' },
+                    { key: 'svg', title: 'svg' },
+                    { key: 'gif', title: 'gif' }
                 ],
                 placeholder: t('outputFormatPlaceholder')
             },
