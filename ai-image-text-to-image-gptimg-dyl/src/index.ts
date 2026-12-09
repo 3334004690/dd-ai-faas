@@ -13,6 +13,7 @@ const ENV_CONFIG = {
 } as const;
 const USE_ENV = 'PROD' as keyof typeof ENV_CONFIG;
 const SERVICE_URL = ENV_CONFIG[USE_ENV];
+const NANO_BANANA_3_MODEL = 'gemini-nano-banana-3';
 
 fieldDecoratorKit.setDecorator({
     name: 'AI 生图多模型(Gpt-image-2) https://www.aimaxhug.com ',
@@ -31,6 +32,17 @@ fieldDecoratorKit.setDecorator({
             'propLabel': '比例',
             'outputFormatLabel': '输出格式',
             'outputFormatPlaceholder': '请选择输出格式',
+            'backgroundLabel': '背景透明度',
+            'backgroundAuto': '自动',
+            'backgroundTransparent': '透明',
+            'backgroundOpaque': '不透明',
+            'backgroundTips': '仅 Nano Banana 3 支持。模型名称填 gemini-nano-banana-3，选择透明时请求 PNG 输出。',
+            'splitLayersLabel': '多图层拆解',
+            'splitLayersOff': '关闭',
+            'splitLayersOn': '开启',
+            'splitLayersTips': '仅 Nano Banana 3 支持。请选择一张原始图片，拆解结果按从底到顶的顺序返回。',
+            'splitLayersInputError': '多图层拆解需要且只能选择一张原始图片',
+            'splitLayersResultError': '未收到完整的图层结果（应为 3–6 张）',
             'mr': '默认',
             'propPlaceholder': '请注意：1.gpt模型分为普通及4k模型，普通模型默认出图1k，特定尺寸比例支持对应分辨率，如：1:1支持2k，9:16和16:9支持4k；4k模型支持2k及以上分辨率',
             'apiKeyPlaceholder': '请输入您的 API Key (例如: Bearer xxx)',
@@ -57,6 +69,17 @@ fieldDecoratorKit.setDecorator({
             'propLabel': 'Proportion',
             'outputFormatLabel': 'Output Format',
             'outputFormatPlaceholder': 'Select output format',
+            'backgroundLabel': 'Background Opacity',
+            'backgroundAuto': 'Auto',
+            'backgroundTransparent': 'Transparent',
+            'backgroundOpaque': 'Opaque',
+            'backgroundTips': 'Only Nano Banana 3 supports this option. Enter gemini-nano-banana-3 as the model name. Transparent mode requests PNG output.',
+            'splitLayersLabel': 'Split into Layers',
+            'splitLayersOff': 'Off',
+            'splitLayersOn': 'On',
+            'splitLayersTips': 'Only Nano Banana 3 supports this option. Select one source image. Layers are returned in bottom-to-top order.',
+            'splitLayersInputError': 'Layer splitting requires exactly one source image',
+            'splitLayersResultError': 'Incomplete layer result (expected 3–6 layers)',
             'propPlaceholder': 'Select image proportion',
             'apiKeyPlaceholder': 'Enter API Key (e.g., Bearer xxx)',
             'err_format': 'Invalid response format from server',
@@ -70,6 +93,17 @@ fieldDecoratorKit.setDecorator({
         },
         'ja-JP': {
             'pluginName': 'AI画像生成マルチモデル（AimaxHug）',
+            'backgroundLabel': '背景の透明度',
+            'backgroundAuto': '自動',
+            'backgroundTransparent': '透明',
+            'backgroundOpaque': '不透明',
+            'backgroundTips': 'Nano Banana 3 のみ対応。モデル名に gemini-nano-banana-3 を指定してください。透明を選ぶと PNG 出力をリクエストします。',
+            'splitLayersLabel': 'レイヤー分割',
+            'splitLayersOff': 'オフ',
+            'splitLayersOn': 'オン',
+            'splitLayersTips': 'Nano Banana 3 のみ対応。元画像を1枚選択してください。レイヤーは下から上の順で返されます。',
+            'splitLayersInputError': 'レイヤー分割には元画像が1枚必要です',
+            'splitLayersResultError': 'レイヤーが揃っていません（3～6枚が必要です）',
             'modelLabel': 'AI モデル',
             'modelPlaceholder': '1. 手入力禁止：モデル名を自分で入力しないでください。公式サイトのモデル広場から完全かつ正確なモデル名を直接コピーする必要があります。2. デフォルトモデルルール：モデルシリーズと名前を指定しない場合、システムはデフォルトモデルを自動的に使用して画像を生成します。3. サポート対象モデルシリーズ：geminiシリーズ、gpt-imageシリーズ、seedreamシリーズなど。4. 公式サイト：https://www.aimaxhug.com/',
             'imageLabel': '元の画像',
@@ -138,7 +172,8 @@ fieldDecoratorKit.setDecorator({
                 options: [
                     { key: '1k', title: '1k' },
                     { key: '2k', title: '2k' },
-                    { key: '4k', title: '4k' }
+                    { key: '4k', title: '4k' },
+                    { key: '8k', title: '8k' }
                 ],
                 placeholder: t('resPlaceholder')
             },
@@ -162,7 +197,11 @@ fieldDecoratorKit.setDecorator({
                     { key: '4:3', title: '4:3' },
                     { key: '4:5', title: '4:5' },
                     { key: '5:4', title: '5:4' },
-                    { key: '21:9', title: '21:9' }
+                    { key: '21:9', title: '21:9' },
+                    { key: '1:4', title: '1:4' },
+                    { key: '4:1', title: '4:1' },
+                    { key: '1:8', title: '1:8' },
+                    { key: '8:1', title: '8:1' }
                 ],
                 placeholder: t('propPlaceholder')
             },
@@ -185,6 +224,35 @@ fieldDecoratorKit.setDecorator({
                 placeholder: t('outputFormatPlaceholder')
             },
             validator: { required: false }
+        },
+        {
+            key: 'background',
+            label: t('backgroundLabel'),
+            component: FormItemComponent.SingleSelect,
+            props: {
+                defaultValue: 'AUTO',
+                options: [
+                    { key: 'AUTO', title: t('backgroundAuto') },
+                    { key: 'TRANSPARENT', title: t('backgroundTransparent') },
+                    { key: 'OPAQUE', title: t('backgroundOpaque') }
+                ]
+            },
+            validator: { required: false },
+            tooltips: { title: t('backgroundTips') }
+        },
+        {
+            key: 'split_layers',
+            label: t('splitLayersLabel'),
+            component: FormItemComponent.SingleSelect,
+            props: {
+                defaultValue: 'off',
+                options: [
+                    { key: 'off', title: t('splitLayersOff') },
+                    { key: 'on', title: t('splitLayersOn') }
+                ]
+            },
+            validator: { required: false },
+            tooltips: { title: t('splitLayersTips') }
         },
         {
             key: 'model',
@@ -224,6 +292,9 @@ fieldDecoratorKit.setDecorator({
 
         try {
             const requestBody = buildRequestBody(formData, logID);
+            if (requestBody.split_layers && requestBody.original_image?.length !== 1) {
+                return { code: FieldExecuteCode.Error, errorMessage: t('splitLayersInputError') };
+            }
 
             const response = await context.fetch(
                 SERVICE_URL,
@@ -260,25 +331,25 @@ fieldDecoratorKit.setDecorator({
                 };
             }
 
-            const { imageUrl } = extractResponseData(result);
-            if (!imageUrl) {
+            const imageUrls = extractImageUrls(result, requestBody.split_layers === true);
+            if (requestBody.split_layers && (imageUrls.length < 3 || imageUrls.length > 6)) {
+                return { code: FieldExecuteCode.Error, errorMessage: t('splitLayersResultError') };
+            }
+            if (!imageUrls.length) {
                 return {
                     code: FieldExecuteCode.Error,
                     errorMessage: 'NO_IMAGE_URL'
                 };
             }
 
-            // 文件名处理逻辑
-            const urlParts = imageUrl.split('/');
-            const lastPart = urlParts[urlParts.length - 1];
-            let fileName = (lastPart && lastPart.includes('.')) ? lastPart.split('?')[0] : `image-${Date.now()}.${requestBody.output_format}`;
-            debugLog('===007 开始检查图片大小 ===', result, logID);
-            
-
             debugLog('===008 执行完成 ===', result, logID);
             return {
                 code: FieldExecuteCode.Success,
-                data: [{ fileName: fileName, url: imageUrl, size: 8362, type: "image" }],
+                data: imageUrls.map((url, index) => {
+                    const lastPart = url.split(/[?#]/, 1)[0].split('/').pop();
+                    const name = lastPart?.includes('.') ? lastPart : `image-${Date.now()}.${requestBody.output_format}`;
+                    return { fileName: requestBody.split_layers ? `${index + 1}-${name}` : name, url, size: 8362, type: 'image' };
+                }),
             };
 
         } catch (error: any) {
@@ -300,12 +371,13 @@ const createUniqueId = (() => {
     return (prefix = 'dingding') => `${prefix}_${uuidv4()}`;
 })();
 
-function extractResponseData(result: any) {
-    let imageUrl = null;
-    if (result?.data && typeof result.data === 'object') {
-        imageUrl = result.data.imageUrl || null;
+function extractImageUrls(result: any, splitLayers: boolean): string[] {
+    const data = result?.data;
+    const isUrl = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+    if (splitLayers) {
+        return Array.isArray(data?.imageUrls) && data.imageUrls.every(isUrl) ? data.imageUrls : [];
     }
-    return { imageUrl };
+    return isUrl(data?.imageUrl) ? [data.imageUrl] : [];
 }
 
 function debugLog(stepOrData: string | object, data?: any, logID?: string) {
@@ -323,12 +395,13 @@ function debugLog(stepOrData: string | object, data?: any, logID?: string) {
 }
 
 function buildRequestBody(params: any, logID?: string) {
-    const { model, original_image, prompt, resolution, proportion, output_format } = params;
+    const { model, original_image, prompt, resolution, proportion, output_format, background, split_layers } = params;
 
     const getSelectValue = (fieldValue: any) => {
         if (!fieldValue) return null;
         if (typeof fieldValue === 'string') return fieldValue;
-        return fieldValue.value || (Array.isArray(fieldValue) && fieldValue[0]?.value) || null;
+        const selected = Array.isArray(fieldValue) ? fieldValue[0] : fieldValue;
+        return selected?.value || selected?.key || (typeof selected === 'string' ? selected : null);
     };
 
     const processedAttachments: any[] = [];
@@ -357,8 +430,21 @@ function buildRequestBody(params: any, logID?: string) {
     if (res) requestBody.resolution = res;
     const prop = getSelectValue(proportion);
     if (prop) requestBody.proportion = prop;
-    const mdl = getSelectValue(model) || 'gpt-image-2-4K';
-    if (mdl) requestBody.model = mdl;
+    const selectedModel = getSelectValue(model);
+    requestBody.model = typeof selectedModel === 'string' && selectedModel.trim() || 'gpt-image-2-4K';
+    if (requestBody.model === NANO_BANANA_3_MODEL) {
+        if (getSelectValue(split_layers) === 'on') {
+            requestBody.split_layers = true;
+            requestBody.output_format = 'png';
+        } else {
+            const selectedBackground = getSelectValue(background);
+            const mode = typeof selectedBackground === 'string' ? selectedBackground.trim().toUpperCase() : '';
+            if (['AUTO', 'TRANSPARENT', 'OPAQUE'].includes(mode)) {
+                requestBody.background = mode;
+                if (mode === 'TRANSPARENT') requestBody.output_format = 'png';
+            }
+        }
+    }
 
     return requestBody;
 }
